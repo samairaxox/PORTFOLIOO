@@ -92,15 +92,7 @@ function PhotosWidget() {
   const maxCount = Math.max(1, ...days.map(({ count }) => count));
   const levelFor = (count: number) => count === 0 ? 0 : count <= maxCount * 0.25 ? 1 : count <= maxCount * 0.5 ? 2 : count <= maxCount * 0.75 ? 3 : 4;
   const monthLabels = Array.from({ length: 12 }, (_, month) => new Date(2025, month, 1).toLocaleString("en", { month: "short" }));
-  const errorCopy: Record<string, string> = {
-    MISSING_TOKEN: "Add GITHUB_TOKEN to .env.local, then restart Next.js.",
-    AUTHENTICATION_FAILED: "GitHub rejected GITHUB_TOKEN. Replace it with a valid token and restart Next.js.",
-    RATE_LIMITED: "GitHub rate limited this request. Try again later.",
-    FORBIDDEN: "The token does not have permission to read this profile’s contribution data.",
-    PROFILE_NOT_FOUND: "GitHub could not find the samairaxox profile.",
-    GRAPHQL_ERROR: "GitHub returned a GraphQL error. The contribution history could not be read.",
-    NETWORK_ERROR: "GitHub could not be reached. Check the connection and try again.",
-  };
+  const unavailableCopy = "Contribution history is temporarily unavailable. You can still visit the GitHub profile below.";
 
   return <section className="glass-widget photos-widget contribution-widget" aria-label="GitHub contribution calendar">
     <div className="widget-topline"><span>THE COMMIT DIARY</span></div>
@@ -120,7 +112,7 @@ function PhotosWidget() {
       {result.failedYears?.length ? <p className="contribution-partial" role="status">Unavailable years: {result.failedYears.map(({ year, category }) => `${year} (${category})`).join(", ")}</p> : null}
       <a className="contribution-profile" href="https://github.com/samairaxox" target="_blank" rel="noreferrer">View GitHub profile ↗</a>
     </> : <div className="contribution-unavailable" role="status">
-      <p>{failed ? "Contribution history could not be loaded." : result?.reason ? errorCopy[result.reason] ?? `GitHub error: ${result.reason}.` : "Loading real contribution history…"}</p>
+      <p>{failed || result?.reason ? unavailableCopy : "Loading real contribution history…"}</p>
       <a className="contribution-profile" href="https://github.com/samairaxox" target="_blank" rel="noreferrer">View GitHub profile ↗</a>
     </div>}
   </section>;
