@@ -1203,7 +1203,7 @@
   letter-spacing: .17em;
 }
 .professional-site .optical-headline {
-  --lens-size: clamp(124px, 14vw, 184px);
+  --lens-size: clamp(112px, 12vw, 154px);
   position: relative;
   width: 100%;
   height: calc(2 * clamp(80px, 13.4vw, 198px) * 1.05 + 72px);
@@ -1241,52 +1241,42 @@
 .professional-site .optical-lens {
   position: absolute;
   z-index: 2;
-  top: 0;
-  left: 0;
+  top: 48%;
+  left: 74%;
   width: var(--lens-size);
   height: var(--lens-size);
-  will-change: transform;
+  transform: translate(-50%, -50%);
+  will-change: left, top;
   pointer-events: none;
 }
 .professional-site .optical-lens__handle {
   position: absolute;
   z-index: 0;
-  top: 65%;
-  left: 66%;
-  width: 24px;
-  height: 68px;
+  top: 83%;
+  left: 83%;
+  width: 17px;
+  height: 72px;
   padding: 0;
-  border: 1px solid #fff0c87a;
-  border-radius: 12px;
-  background: linear-gradient(90deg,#76573d 0%,#f0d6a3 22%,#bd9257 48%,#f7e2b9 72%,#775437 100%);
-  box-shadow: 2px 8px 13px #09070b88,inset 1px 0 2px #fff9d1a6,inset -2px 0 3px #4b2e2a99;
-  transform: rotate(-39deg);
-  transform-origin: 50% 4px;
+  border: 1px solid rgba(226, 234, 241, .62);
+  border-radius: 999px;
+  background: linear-gradient(100deg,rgba(255,255,255,.17),rgba(225,235,244,.035) 38%,rgba(255,255,255,.23) 52%,rgba(205,220,233,.055));
+  box-shadow: 1px 5px 10px rgba(4, 3, 8, .22), inset 1px 0 2px rgba(255,255,255,.44), inset -1px 0 2px rgba(184,200,216,.18);
+  transform: rotate(-45deg);
+  transform-origin: 50% 2px;
   pointer-events: auto;
   touch-action: none;
   cursor: grab;
 }
 .professional-site .optical-lens__handle:active { cursor: grabbing; }
-.professional-site .optical-lens__rim {
+.professional-site .optical-lens__optical {
   position: absolute;
   z-index: 1;
-  inset: 0;
-  padding: 7px;
-  border: 1px solid #fff0cebd;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 23%,#ffe8b9,#b88b55 13%,#54352c 27%,#e2c18d 42%,#705039 56%,#e6c990 70%,#543428 86%,#edcf94);
-  box-shadow: 0 9px 19px #09070b88,0 2px 5px #f0d6a333,inset 0 1px 2px #fff6d9;
-}
-.professional-site .optical-lens__glass {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  inset: 7px;
   overflow: hidden;
-  border: 1px solid #fff7e599;
   border-radius: 50%;
-  background: rgba(246,225,210,.14);
-  box-shadow: inset 0 0 15px #ffedd533;
-  backdrop-filter: blur(1px);
+  background: transparent;
+  clip-path: circle(50% at 50% 50%);
+  pointer-events: none;
 }
 .professional-site .optical-lens__copy {
   position: absolute;
@@ -1296,21 +1286,42 @@
   transform-origin: top left;
   pointer-events: none;
 }
-.professional-site .optical-lens__copy .optical-headline__title { width: 100%; }
-.professional-site .optical-lens__copy .optical-headline__note {
-  color: #f7d9c4;
-  font-size: 10px;
-  text-shadow: 0 1px 7px #2b1116;
-}
-.professional-site .optical-lens__copy .optical-headline__note--2 { color: #e4b0bb; }
-.professional-site .optical-lens__reflection {
+.professional-site .optical-lens__frame {
   position: absolute;
+  z-index: 2;
   inset: 0;
+  border: 1px solid rgba(224, 233, 241, .58);
   border-radius: 50%;
-  background: linear-gradient(132deg,transparent 30%,#fff6dd18 37%,#fff6dd64 39%,#fff6dd12 42%,transparent 52%),radial-gradient(ellipse at 24% 17%,#fff8e744,transparent 35%);
+  box-shadow: 0 5px 12px rgba(3, 2, 6, .18), inset 0 0 0 1px rgba(255,255,255,.08);
   pointer-events: none;
 }
-.professional-site .optical-lens__handle:focus-visible { outline: 2px solid #fff0c8; outline-offset: 4px; }
+.professional-site .optical-lens__frame::before,
+.professional-site .optical-lens__frame::after {
+  position: absolute;
+  content: "";
+  border: 1px solid transparent;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.professional-site .optical-lens__frame::before {
+  inset: 2px;
+  border-top-color: rgba(255,255,255,.58);
+  border-left-color: rgba(255,255,255,.28);
+  transform: rotate(-34deg);
+}
+.professional-site .optical-lens__frame::after {
+  inset: 4px;
+  border-right-color: rgba(220,231,239,.22);
+  border-bottom-color: rgba(220,231,239,.12);
+}
+.professional-site .optical-lens__copy .optical-headline__title { width: 100%; }
+.professional-site .optical-lens__copy .optical-headline__note {
+  color: #f5eee8;
+  font-size: 10px;
+  text-shadow: 0 1px 4px rgba(25, 11, 18, .3);
+}
+.professional-site .optical-lens__copy .optical-headline__note--2 { color: #e4b0bb; }
+.professional-site .optical-lens__handle:focus-visible { outline: 2px solid rgba(241, 246, 250, .92); outline-offset: 4px; }
 .professional-site .optical-headline__accessible {
   position: absolute;
   width: 1px;
