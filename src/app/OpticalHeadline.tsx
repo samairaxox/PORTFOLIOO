@@ -39,8 +39,10 @@ export default function OpticalHeadline({ id }: { id: string }) {
     current.current.y += (target.current.y - current.current.y) * follow;
     lens.style.left = `${current.current.x}px`;
     lens.style.top = `${current.current.y}px`;
-    zoom.style.left = `${radius - insetX - current.current.x * ZOOM}px`;
-    zoom.style.top = `${radius - insetY - current.current.y * ZOOM}px`;
+    // The zoom copy is scaled from its top-left origin. Offset its origin by
+    // the full scaled distance so the point under the lens stays aligned.
+    zoom.style.left = `${(radius - insetX - current.current.x) * ZOOM}px`;
+    zoom.style.top = `${(radius - insetY - current.current.y) * ZOOM}px`;
     zoom.style.width = `${rect.width}px`;
     zoom.style.height = `${rect.height}px`;
     if (Math.abs(target.current.x - current.current.x) + Math.abs(target.current.y - current.current.y) > 0.35) {
@@ -85,8 +87,8 @@ export default function OpticalHeadline({ id }: { id: string }) {
       if (zoom && lens && optical) {
         const lensRect = lens.getBoundingClientRect();
         const opticalRect = optical.getBoundingClientRect();
-        zoom.style.left = `${radius - (opticalRect.left - lensRect.left) - current.current.x * ZOOM}px`;
-        zoom.style.top = `${radius - (opticalRect.top - lensRect.top) - current.current.y * ZOOM}px`;
+        zoom.style.left = `${(radius - (opticalRect.left - lensRect.left) - current.current.x) * ZOOM}px`;
+        zoom.style.top = `${(radius - (opticalRect.top - lensRect.top) - current.current.y) * ZOOM}px`;
         zoom.style.width = `${rect.width}px`;
         zoom.style.height = `${rect.height}px`;
       }
@@ -101,9 +103,25 @@ export default function OpticalHeadline({ id }: { id: string }) {
     };
   }, [animate]);
 
-  const movePointer = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "touch") setTargetFromPoint(event.clientX, event.clientY);
-  };
+  useEffect(() => {
+    // Track at the window level so pointer movement remains reliable even
+    // when the lens or its decorative layers become the hit-tested target.
+    const trackPointer = (event: globalThis.PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const host = hostRef.current;
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      if (
+        event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom
+      ) {
+        setTargetFromPoint(event.clientX, event.clientY);
+      }
+    };
+    window.addEventListener("pointermove", trackPointer, { passive: true });
+    return () => window.removeEventListener("pointermove", trackPointer);
+  }, [setTargetFromPoint]);
+
   const leaveArea = () => {
     if (dragging.current) return;
     const host = hostRef.current;
@@ -139,7 +157,7 @@ export default function OpticalHeadline({ id }: { id: string }) {
 
   const title = (headlineId?: string) => <h2 id={headlineId} className="optical-headline__title"><span>LET&apos;S</span><span className="optical-headline__accent">TALK.</span></h2>;
 
-  return <div ref={hostRef} className="optical-headline" onPointerMove={movePointer} onPointerLeave={leaveArea}>
+  return <div ref={hostRef} className="optical-headline" onPointerLeave={leaveArea}>
     {title(id)}
     {EASTER_EGGS.map((message, index) => <span key={message} aria-hidden="true" className={`optical-headline__note optical-headline__note--${index + 1}`}>{message}</span>)}
     <div ref={lensRef} className="optical-lens">
