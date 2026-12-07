@@ -8,8 +8,8 @@ import ProfessionalExperience from "./ProfessionalExperience";
 import ProfessionalAchievements from "./ProfessionalAchievements";
 import ProfessionalSkills from "./ProfessionalSkills";
 import ProfessionalCommandPalette, { type PortfolioCommand } from "./ProfessionalCommandPalette";
-import ProfessionalContactCard from "./ProfessionalContactCard";
 import ProfessionalMascot from "./ProfessionalMascot";
+import ProfessionalFooter from "./ProfessionalFooter";
 
 export default function ProfessionalPortfolio({ onOpenInteractive }: { onOpenInteractive: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,11 +69,6 @@ export default function ProfessionalPortfolio({ onOpenInteractive }: { onOpenInt
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
-
-  const copyEmail = async () => {
-    try { await navigator.clipboard.writeText(professionalLinks.email); return true; }
-    catch { window.location.href = `mailto:${professionalLinks.email}`; return false; }
-  };
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -166,10 +161,6 @@ export default function ProfessionalPortfolio({ onOpenInteractive }: { onOpenInt
 
     <ProfessionalSkills />
 
-    <footer className="pro-contact" id="contact">
-      <div className="pro-section-heading pro-reveal"><span className="pro-section-index">07</span><span>CONTACT</span></div>
-      <div className="pro-contact__main pro-reveal"><p>HAVE A THOUGHTFUL PROBLEM?</p><h2>Let’s make<br/><em>it matter.</em></h2><ProfessionalContactCard email={professionalLinks.email} github={professionalLinks.github} linkedin={professionalLinks.linkedin} resume={professionalLinks.resume} onCopyEmail={copyEmail}/></div>
-      <div className="pro-contact__bottom"><span>Samaira Sharma · Software Engineer</span><div><a href={professionalLinks.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a><a href={professionalLinks.github} target="_blank" rel="noreferrer">GitHub ↗</a><a href={professionalLinks.resume} target="_blank" rel="noreferrer">Résumé ↗</a><button type="button" onClick={onOpenInteractive}>Interactive View ↗</button></div><a href="#professional-top">Back to top ↑</a></div>
-    </footer>
+    <ProfessionalFooter onOpenInteractive={onOpenInteractive}/>
   </main>;
 }
