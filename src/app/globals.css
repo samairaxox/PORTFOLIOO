@@ -1101,3 +1101,39 @@ html.desktop-mode,html.desktop-mode body{overflow:hidden}
 @keyframes lamp-pull-glow{0%{opacity:.85}100%{opacity:0}}
 @media(max-width:700px){.intro-room__screen-light{width:62vw;height:13%;bottom:7%;filter:blur(11px)}}
 @media(prefers-reduced-motion:reduce){.intro-room__rain,.intro-room__city-light,.intro-room__fairy-lights span{animation:none!important}.intro:has(.lamp-stage--off)::after{animation:none!important;opacity:0}}
+
+/* Keep app windows inside the usable area above the desktop dock at every zoom. */
+.os-window{min-width:0;min-height:0;max-width:calc(100vw - 32px);max-height:calc(100dvh - clamp(184px,20vh,224px))}
+@media(max-width:700px){
+  .desktop-shell--visible .os-window{position:fixed;top:50%;max-width:calc(100vw - 20px);max-height:calc(100dvh - clamp(170px,24vh,210px))}
+  .os-window__content{min-width:0;min-height:0;overscroll-behavior:contain}
+}
+@media(max-height:719px) and (min-width:701px){
+  .desktop-shell--visible .os-window{position:fixed;top:43%;max-height:calc(100dvh - clamp(190px,28vh,230px))}
+  .desktop-shell--visible .feetcode-window{position:fixed;top:50%;left:50%;max-height:calc(100dvh - clamp(180px,28vh,220px))}
+  .desktop-shell--visible .feetcode-window--maximized{width:calc(100vw - 20px);height:calc(100dvh - 132px);max-height:none;border-radius:12px}
+}
+@media(max-height:480px){
+  .os-window{top:40%;max-height:calc(100dvh - 170px);border-radius:10px}
+  .os-window__bar{flex:none}
+}
+
+@media(max-height:719px) and (min-width:701px){
+  .desktop-widgets{gap:10px;padding:48px 20px calc(112px + env(safe-area-inset-bottom))}
+  .desktop-widgets>.welcome-widget{min-height:112px}
+  .desktop-widget-columns{gap:10px}
+  .desktop-widget-column--left{grid-template-rows:170px}
+  .desktop-widget-column--right{grid-template-rows:170px}
+}
+
+/* Keep widget tracks within the desktop's reserved content area. */
+@media(min-width:701px) and (min-height:720px){
+  .desktop-widgets{min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(122px,16vh,154px) clamp(190px,22vh,216px) clamp(196px,25vh,230px);gap:clamp(8px,1vh,12px)}
+  .desktop-widgets>.welcome-widget,.desktop-widgets>.desktop-widget-columns,.desktop-widgets>.photos-widget{min-width:0;min-height:0}
+  .desktop-widgets>.welcome-widget{grid-row:1}
+  .desktop-widgets>.desktop-widget-columns{grid-row:2;height:100%}
+  .desktop-widgets>.photos-widget{grid-column:1;grid-row:3;width:100%;height:100%;min-height:0}
+  .desktop-widget-columns{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr)}
+  .desktop-widget-column--left,.desktop-widget-column--right{min-width:0;min-height:0}
+  .vinyl-record{width:clamp(82px,11vh,112px)}
+}
