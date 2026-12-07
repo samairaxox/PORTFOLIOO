@@ -104,22 +104,24 @@ export default function OpticalHeadline({ id }: { id: string }) {
   }, [animate]);
 
   useEffect(() => {
-    // Track at the window level so pointer movement remains reliable even
-    // when the lens or its decorative layers become the hit-tested target.
-    const trackPointer = (event: globalThis.PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      const host = hostRef.current;
-      if (!host) return;
-      const rect = host.getBoundingClientRect();
-      if (
-        event.clientX >= rect.left && event.clientX <= rect.right &&
-        event.clientY >= rect.top && event.clientY <= rect.bottom
-      ) {
+    const host = hostRef.current;
+    if (!host) return;
+    const handlePointerMove = (event: globalThis.PointerEvent) => {
+      if (event.pointerType !== "touch" && !dragging.current) {
         setTargetFromPoint(event.clientX, event.clientY);
       }
     };
-    window.addEventListener("pointermove", trackPointer, { passive: true });
-    return () => window.removeEventListener("pointermove", trackPointer);
+    // Keep mousemove as a fallback for browsers/input bridges that synthesize
+    // mouse events without Pointer Events. Both listeners live on the parent.
+    const handleMouseMove = (event: globalThis.MouseEvent) => {
+      if (!dragging.current) setTargetFromPoint(event.clientX, event.clientY);
+    };
+    host.addEventListener("pointermove", handlePointerMove, { capture: true, passive: true });
+    host.addEventListener("mousemove", handleMouseMove, { capture: true, passive: true });
+    return () => {
+      host.removeEventListener("pointermove", handlePointerMove, true);
+      host.removeEventListener("mousemove", handleMouseMove, true);
+    };
   }, [setTargetFromPoint]);
 
   const leaveArea = () => {
