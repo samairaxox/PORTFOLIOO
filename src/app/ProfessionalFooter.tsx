@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { professionalLinks } from "./professional-data";
-import LiquidHeadline from "./LiquidHeadline";
+import OpticalHeadline from "./OpticalHeadline";
 
 export default function ProfessionalFooter({ onOpenInteractive }: { onOpenInteractive: () => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -65,7 +65,7 @@ export default function ProfessionalFooter({ onOpenInteractive }: { onOpenIntera
       <div ref={stageRef} className={`pro-contact__stage${entered ? " is-entered" : ""}`}>
         <div className="pro-contact__headline">
           <p className="pro-contact__eyebrow">A THOUGHT, A QUESTION, A NEW IDEA</p>
-          <LiquidHeadline id="pro-contact-title" />
+          <OpticalHeadline id="pro-contact-title" />
         </div>
         <aside className="pro-contact__details" aria-label="Contact Samaira">
           <p className="pro-contact__closing">Have something thoughtful in mind?<br/><em>I’d love to hear about it.</em></p>
