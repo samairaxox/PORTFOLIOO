@@ -268,7 +268,7 @@ export default function Page() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timeout = window.setTimeout(
       () => setPhase(phase === "projector-in" ? "professional" : "desktop"),
-      reducedMotion ? 0 : phase === "projector-in" ? 3150 : 1380,
+      reducedMotion ? 0 : phase === "projector-in" ? 2850 : 2200,
     );
     return () => window.clearTimeout(timeout);
   }, [phase]);

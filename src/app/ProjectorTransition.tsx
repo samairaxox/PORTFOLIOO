@@ -14,10 +14,9 @@ export default function ProjectorTransition({
   onSkip: () => void;
   onGeometry: (geometry: ProjectionGeometry) => void;
 }) {
-  const apertureRef = useRef<HTMLDivElement>(null);
   const projectorRef = useRef<SVGSVGElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
-  const [scene, setScene] = useState({ width: 0, height: 0, lensX: 0, lensY: 0, left: 0, top: 0, right: 0, bottom: 0 });
+  const [scene, setScene] = useState({ width: 0, height: 0, lensX: 0, lensY: 0, left: 0, top: 0, right: 0, bottom: 0, screenWidth: 0, screenHeight: 0 });
 
   useEffect(() => {
     skipRef.current?.focus({ preventScroll: true });
@@ -30,24 +29,27 @@ export default function ProjectorTransition({
 
   useLayoutEffect(() => {
     const measure = () => {
-      const aperture = apertureRef.current?.getBoundingClientRect();
       const projector = projectorRef.current?.getBoundingClientRect();
-      if (!aperture || !projector || !window.innerWidth || !window.innerHeight) return;
-      const scale = Math.min(aperture.width / window.innerWidth, aperture.height / window.innerHeight);
-      onGeometry({
-        x: aperture.left + (aperture.width - window.innerWidth * scale) / 2,
-        y: aperture.top + (aperture.height - window.innerHeight * scale) / 2,
-        scale,
-      });
+      if (!projector || !window.innerWidth || !window.innerHeight) return;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const share = window.matchMedia("(max-width: 700px)").matches ? 0.88 : 0.62;
+      const screenWidth = width * share;
+      const screenHeight = height * share;
+      const left = (width - screenWidth) / 2;
+      const top = (height - screenHeight) / 2;
+      onGeometry({ x: left, y: top, scale: share });
       setScene({
-        width: window.innerWidth,
-        height: window.innerHeight,
+        width,
+        height,
         lensX: projector.left + (222 / 270) * projector.width,
         lensY: projector.top + (122 / 198) * projector.height,
-        left: aperture.left,
-        top: aperture.top,
-        right: aperture.right,
-        bottom: aperture.bottom,
+        left,
+        top,
+        right: left + screenWidth,
+        bottom: top + screenHeight,
+        screenWidth,
+        screenHeight,
       });
     };
     measure();
@@ -61,7 +63,7 @@ export default function ProjectorTransition({
   const bottomPanel = { top: `${scene.bottom}px` };
   const leftPanel = { top: `${scene.top}px`, width: `${scene.left}px`, height: `${Math.max(0, scene.bottom - scene.top)}px` };
   const rightPanel = { top: `${scene.top}px`, left: `${scene.right}px`, height: `${Math.max(0, scene.bottom - scene.top)}px` };
-  const beam = scene.width ? `M ${scene.lensX} ${scene.lensY} L ${scene.left} ${scene.top} L ${scene.left} ${scene.bottom} Z` : "";
+  const beam = scene.width ? `M ${scene.lensX} ${scene.lensY} L ${scene.left} ${scene.top} L ${scene.right} ${scene.top} L ${scene.right} ${scene.bottom} L ${scene.left} ${scene.bottom} Z` : "";
 
   return (
     <div className={`projector-transition projector-transition--${direction}`} role="group" aria-label={direction === "in" ? "Entering professional portfolio" : "Returning to interactive portfolio"} style={{
@@ -69,6 +71,10 @@ export default function ProjectorTransition({
       "--curtain-bottom": `${scene.bottom}px`,
       "--curtain-left": `${scene.left}px`,
       "--curtain-right": `${scene.right}px`,
+      "--screen-x": `${scene.left}px`,
+      "--screen-y": `${scene.top}px`,
+      "--screen-w": `${scene.screenWidth}px`,
+      "--screen-h": `${scene.screenHeight}px`,
     } as CSSProperties}>
       <div className="projector-transition__curtain" aria-hidden="true" />
       <div className="projector-curtain projector-curtain--top" style={topPanel} aria-hidden="true" />
@@ -93,7 +99,6 @@ export default function ProjectorTransition({
       </svg>
 
       <div className="projector-screen" aria-hidden="true">
-        <div ref={apertureRef} className="projector-screen__aperture" />
         <div className="projector-screen__flicker" />
       </div>
 
