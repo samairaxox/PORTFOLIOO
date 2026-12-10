@@ -145,6 +145,68 @@ html.desktop-mode,html.desktop-mode body{overflow:hidden}
 @media(max-width:380px){.desktop-shortcuts{grid-template-columns:repeat(2,75px);grid-template-rows:repeat(3,77px)}.desktop-shortcut{width:74px;min-height:74px}.dock-item{width:39px}.dock-item .desktop-glyph{width:37px;height:37px}.desktop-dock{gap:2px;padding-inline:6px}.desktop-menubar__status .status-signal,.desktop-menubar__status .status-battery{display:none}}
 @media(prefers-reduced-motion:reduce){.intro-avatar-zoom,.intro-character,.heart-portal,.intro-wrap--zooming,.desktop-shell,.desktop-shortcut,.desktop-glyph,.dock-item,.os-window{transition-duration:.01ms!important;transition-delay:0ms!important;animation-duration:.01ms!important}}
 
+/* Projector bridge: the live portfolio is transformed as one shared surface. */
+.professional-stage{--projection-x:19vw;--projection-y:19vh;--projection-scale:.62;position:fixed;z-index:30;inset:0;overflow:hidden;pointer-events:none}
+.professional-stage--open{position:static;z-index:auto;inset:auto;overflow:visible;pointer-events:auto;display:contents}
+.professional-stage--projecting-in .professional-site,.professional-stage--projecting-out .professional-site{position:absolute;inset:auto;top:0;left:0;width:100vw;height:100dvh;min-height:100dvh;overflow:hidden;transform-origin:top left;will-change:transform,opacity,filter;border:0;border-radius:0;box-shadow:none}
+.professional-stage--projecting-in .professional-site{animation:projector-content-enter 2.85s cubic-bezier(.7,0,.18,1) both}
+.professional-stage--projecting-out .professional-site{animation:projector-content-return 2.2s cubic-bezier(.7,0,.2,1) both}
+@keyframes projector-content-enter{0%,33%{transform:translate3d(var(--projection-x),var(--projection-y),0) scale(var(--projection-scale));opacity:0;filter:blur(2.5px)}52%,65%{transform:translate3d(var(--projection-x),var(--projection-y),0) scale(var(--projection-scale));opacity:1;filter:blur(0)}100%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:blur(0)}}
+@keyframes projector-content-return{0%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:blur(0)}48%{transform:translate3d(var(--projection-x),var(--projection-y),0) scale(var(--projection-scale));opacity:1;filter:blur(0)}70%{opacity:1}100%{transform:translate3d(var(--projection-x),var(--projection-y),0) scale(var(--projection-scale));opacity:0;filter:blur(1px)}}
+.projector-transition{--screen-x:19vw;--screen-y:19vh;--screen-w:62vw;--screen-h:62vh;position:fixed;z-index:90;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;color:#f4e5d2}
+.projector-transition__curtain{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 52% 44%,rgba(67,34,46,.15),rgba(27,12,20,.46) 72%,rgba(12,6,11,.7));animation:projector-atmosphere-in 2.85s ease both}
+.projector-transition--out .projector-transition__curtain{animation:projector-atmosphere-out 2.2s ease both}
+.projector-curtain{position:absolute;z-index:2;background:linear-gradient(155deg,#1b0c15,#160911 68%,#12070d);opacity:0;pointer-events:none}
+.projector-curtain--top{left:0;top:0;right:0;height:var(--curtain-top);transform-origin:top center}
+.projector-curtain--bottom{left:0;top:var(--curtain-bottom);width:100vw;height:calc(100dvh - var(--curtain-bottom));transform-origin:center bottom}
+.projector-curtain--left{left:0;top:var(--curtain-top);width:var(--curtain-left);height:calc(var(--curtain-bottom) - var(--curtain-top));transform-origin:left center}
+.projector-curtain--right{left:var(--curtain-right);top:var(--curtain-top);width:calc(100vw - var(--curtain-right));height:calc(var(--curtain-bottom) - var(--curtain-top));transform-origin:right center}
+.projector-transition--in .projector-curtain--top,.projector-transition--in .projector-curtain--bottom{animation:curtain-vertical-in 2.85s cubic-bezier(.7,0,.18,1) both}
+.projector-transition--in .projector-curtain--left,.projector-transition--in .projector-curtain--right{animation:curtain-horizontal-in 2.85s cubic-bezier(.7,0,.18,1) both}
+.projector-transition--out .projector-curtain--top,.projector-transition--out .projector-curtain--bottom{animation:curtain-vertical-out 2.2s cubic-bezier(.7,0,.2,1) both}
+.projector-transition--out .projector-curtain--left,.projector-transition--out .projector-curtain--right{animation:curtain-horizontal-out 2.2s cubic-bezier(.7,0,.2,1) both}
+.projector-transition--in .projector-curtain--top,.projector-transition--out .projector-curtain--top{transform-origin:top center}
+.projector-transition--in .projector-curtain--bottom,.projector-transition--out .projector-curtain--bottom{transform-origin:center bottom}
+.projector-transition--in .projector-curtain--left,.projector-transition--out .projector-curtain--left{transform-origin:left center}
+.projector-transition--in .projector-curtain--right,.projector-transition--out .projector-curtain--right{transform-origin:right center}
+@keyframes curtain-vertical-in{0%,12%{opacity:0;transform:scaleY(1)}15%{opacity:1}64%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(0)}}
+@keyframes curtain-horizontal-in{0%,12%{opacity:0;transform:scaleX(1)}15%{opacity:1}64%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(0)}}
+@keyframes curtain-vertical-out{0%,12%{opacity:0;transform:scaleY(0)}52%{opacity:1;transform:scaleY(1)}68%{opacity:1}100%{opacity:0}}
+@keyframes curtain-horizontal-out{0%,12%{opacity:0;transform:scaleX(0)}52%{opacity:1;transform:scaleX(1)}68%{opacity:1}100%{opacity:0}}
+@keyframes projector-atmosphere-in{0%{opacity:.15}15%{opacity:1}68%{opacity:.8}100%{opacity:.06}}
+@keyframes projector-atmosphere-out{0%{opacity:.05}52%{opacity:.86}100%{opacity:0}}
+.projector-beam{position:absolute;z-index:4;inset:0;width:100%;height:100%;overflow:visible;opacity:0;animation:projector-beam-in 2.85s ease both;pointer-events:none}
+.projector-transition--out .projector-beam{animation:projector-beam-out 2.2s ease both}
+@keyframes projector-beam-in{0%,19%{opacity:0}27%{opacity:.72}42%,64%{opacity:.44}100%{opacity:0}}
+@keyframes projector-beam-out{0%,38%{opacity:0}53%{opacity:.4}75%,100%{opacity:0}}
+.projector-screen{position:absolute;z-index:3;left:var(--screen-x);top:var(--screen-y);width:var(--screen-w);height:var(--screen-h);overflow:hidden;border:0;border-radius:0;background:rgba(27,11,19,.96);box-shadow:0 0 34px rgba(245,205,154,.16);animation:projector-surface-in 2.85s ease both;pointer-events:none}
+.projector-transition--out .projector-screen{animation:projector-surface-out 2.2s ease both}
+.projector-screen__flicker{position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,rgba(255,244,224,.045) 50%,transparent 64%);opacity:0;animation:projector-focus-in 2.85s ease both;pointer-events:none}
+.projector-transition--out .projector-screen__flicker{animation:projector-focus-out 2.2s ease both}
+@keyframes projector-surface-in{0%,32%{background:rgba(27,11,19,.96);box-shadow:0 0 0 rgba(245,205,154,0)}52%,65%{background:rgba(27,11,19,0);box-shadow:0 0 34px rgba(245,205,154,.16)}100%{background:rgba(27,11,19,0);box-shadow:0 0 0 rgba(245,205,154,0)}}
+@keyframes projector-surface-out{0%,42%{background:rgba(27,11,19,0);box-shadow:0 0 0 rgba(245,205,154,0)}58%,72%{background:rgba(27,11,19,0);box-shadow:0 0 34px rgba(245,205,154,.14)}100%{background:rgba(27,11,19,.96);box-shadow:0 0 0 rgba(245,205,154,0)}}
+@keyframes projector-focus-in{0%,33%{opacity:0}38%{opacity:.75}43%{opacity:.06}48%{opacity:.24}53%,100%{opacity:0}}
+@keyframes projector-focus-out{0%,45%{opacity:0}58%{opacity:.2}100%{opacity:0}}
+.cinema-projector{position:absolute;z-index:5;left:clamp(18px,3vw,42px);bottom:clamp(24px,5vh,48px);width:clamp(78px,10vw,132px);height:auto;overflow:visible;filter:drop-shadow(0 8px 10px rgba(5,2,5,.28));animation:projector-arrive 750ms cubic-bezier(.2,.7,.25,1) both;pointer-events:none}
+.projector-transition--out .cinema-projector{animation:projector-depart 1.2s ease-in both}
+.cinema-projector__reel{transform-box:view-box;transform-origin:83px 54px;animation:projector-reel-spin 8s linear infinite}
+.cinema-projector__reel--front{transform-origin:151px 48px;animation-duration:9s;animation-direction:reverse}
+@keyframes projector-reel-spin{to{transform:rotate(360deg)}}
+@keyframes projector-arrive{0%,32%{opacity:0;transform:translateY(5px)}100%{opacity:.92;transform:translateY(0)}}
+@keyframes projector-depart{0%,54%{opacity:.92;transform:translateY(0)}100%{opacity:0;transform:translateY(5px)}}
+.projector-transition--out .cinema-projector__reel{animation-duration:2.8s}
+.projector-transition__caption{position:absolute;z-index:5;right:clamp(18px,5vw,72px);bottom:clamp(20px,4vh,44px);display:flex;align-items:center;gap:12px;color:rgba(255,235,211,.54);font:600 8px/1 var(--sans);letter-spacing:.19em;opacity:0;animation:projector-caption 2.85s ease both;pointer-events:none}
+.projector-transition__caption i{display:block;width:34px;height:1px;background:rgba(255,235,211,.35)}
+.projector-transition--out .projector-transition__caption{animation-duration:2.2s}
+@keyframes projector-caption{10%,64%{opacity:.64}100%{opacity:0}}
+.projector-transition__skip{position:absolute;z-index:8;top:18px;right:clamp(16px,3vw,38px);padding:6px 9px;border:1px solid rgba(255,239,218,.28);border-radius:999px;background:rgba(35,18,25,.4);color:rgba(255,240,219,.72);font:500 9px var(--sans);letter-spacing:.03em;backdrop-filter:blur(8px);pointer-events:auto;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.projector-transition__skip:hover,.projector-transition__skip:focus-visible{border-color:rgba(255,239,218,.65);background:rgba(66,35,43,.72);color:#fff0db;outline:none}
+.projector-transition__sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.projector-transition--in .projector-transition__skip{animation:skip-in 2.85s ease both}.projector-transition--out .projector-transition__skip{animation:skip-in 2.2s ease both}
+@keyframes skip-in{0%,10%{opacity:0}18%,76%{opacity:.76}100%{opacity:0}}
+@media(max-width:700px){.projector-transition{--screen-x:6vw;--screen-y:6vh;--screen-w:88vw;--screen-h:88vh}.cinema-projector{display:none}.projector-beam{display:none}.projector-transition__caption{display:none}.projector-transition__skip{top:max(12px,env(safe-area-inset-top));right:12px}}
+@media(prefers-reduced-motion:reduce){.professional-stage--projecting-in .professional-site,.professional-stage--projecting-out .professional-site,.projector-transition *{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
 /* Frosted, asymmetrical desktop widgets */
 .desktop-widgets{position:absolute;z-index:1}
 .glass-widget{position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:17px 18px;border:1px solid rgba(255,239,231,.25);border-radius:20px;background:linear-gradient(142deg,rgba(255,239,231,.17),rgba(255,227,225,.075) 46%,rgba(45,19,30,.22));box-shadow:0 16px 38px rgba(17,5,12,.16),inset 0 1px 0 rgba(255,255,255,.17);backdrop-filter:blur(24px) saturate(125%);-webkit-backdrop-filter:blur(24px) saturate(125%);color:#fff3ea;transition:background .28s,border-color .28s,transform .28s,box-shadow .28s}

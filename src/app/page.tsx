@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import DesktopExperience from "./Desktop";
 import ProfessionalPortfolio from "./ProfessionalPortfolio";
+import ProjectorTransition from "./ProjectorTransition";
 
-type Phase = "intro" | "zooming" | "desktop" | "professional";
+type Phase = "intro" | "zooming" | "desktop" | "projector-in" | "professional" | "projector-out";
+type ProjectionGeometry = { x: number; y: number; scale: number };
 
 type GazePose = "center" | "left" | "right" | "up" | "down" | "up-left" | "up-right" | "down-left" | "down-right";
 
@@ -242,16 +244,48 @@ export default function Page() {
   const [phase, setPhase] = useState<Phase>("intro");
   const enter = useCallback(() => setPhase("zooming"), []);
   const skip = useCallback(() => setPhase("desktop"), []);
+  const [projection, setProjection] = useState<ProjectionGeometry>({ x: 0, y: 0, scale: 0.64 });
+  const updateProjection = useCallback((geometry: ProjectionGeometry) => setProjection(geometry), []);
+  const openProfessional = useCallback(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setPhase(reduceMotion ? "professional" : "projector-in");
+  }, []);
+  const openInteractive = useCallback(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setPhase(reduceMotion ? "desktop" : "projector-out");
+  }, []);
+  const skipProjector = useCallback(() => {
+    setPhase((current) => current === "projector-out" ? "desktop" : "professional");
+  }, []);
   useEffect(() => {
     if (phase !== "zooming") return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timeout = window.setTimeout(() => setPhase("desktop"), reducedMotion ? 0 : 1550);
     return () => window.clearTimeout(timeout);
   }, [phase]);
-  const desktopVisible = phase === "zooming" || phase === "desktop";
+  useEffect(() => {
+    if (phase !== "projector-in" && phase !== "projector-out") return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timeout = window.setTimeout(
+      () => setPhase(phase === "projector-in" ? "professional" : "desktop"),
+      reducedMotion ? 0 : phase === "projector-in" ? 2850 : 2200,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [phase]);
+  const desktopVisible = phase === "zooming" || phase === "desktop" || phase === "projector-in" || phase === "projector-out";
+  const professionalMounted = phase === "projector-in" || phase === "professional" || phase === "projector-out";
   return <>
     {(phase === "intro" || phase === "zooming") && <div className={`intro-wrap ${phase === "zooming" ? "intro-wrap--zooming" : ""}`}><Intro onEnter={enter} onSkip={skip} zooming={phase === "zooming"} /></div>}
-    <DesktopExperience visible={desktopVisible} onOpenProfessional={() => setPhase("professional")} />
-    {phase === "professional" && <ProfessionalPortfolio onOpenInteractive={() => setPhase("desktop")} />}
+    <DesktopExperience visible={desktopVisible} onOpenProfessional={openProfessional} />
+    {professionalMounted && <div
+      className={`professional-stage professional-stage--${phase === "professional" ? "open" : phase === "projector-in" ? "projecting-in" : "projecting-out"}`}
+      style={{ "--projection-x": `${projection.x}px`, "--projection-y": `${projection.y}px`, "--projection-scale": projection.scale } as React.CSSProperties}
+      aria-hidden={phase !== "professional"}
+    ><ProfessionalPortfolio onOpenInteractive={openInteractive} /></div>}
+    {(phase === "projector-in" || phase === "projector-out") && <ProjectorTransition
+      direction={phase === "projector-in" ? "in" : "out"}
+      onSkip={skipProjector}
+      onGeometry={updateProjection}
+    />}
   </>;
 }
